@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "ez-controlco-site",
+  "main": "launch-worker.mjs",
+  "compatibility_date": "2026-11-10",
+  "workers_dev": false,
+  "preview_urls": false,
+  "build": { "command": "node workers/ez-control-preview/build-launch.mjs" },
+"routes": [
+  { "pattern": "securecntrl.com/*", "zone_name": "securecntrl.com" },
+  { "pattern": "www.securecntrl.com/*", "zone_name": "securecntrl.com" }
+],
+  "assets": { "directory": "./launch-assets", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "404-page", "html_handling": "none" },
+  "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 0.1 }, "traces": { "enabled": true, "head_sampling_rate": 0.01 } }
+}

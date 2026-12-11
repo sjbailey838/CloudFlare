@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Search visibility; this does not require allowing model-training crawlers.
+User-agent: OAI-SearchBot
+Allow: /
+
+Sitemap: https://ez-controlco.com/sitemap.xml

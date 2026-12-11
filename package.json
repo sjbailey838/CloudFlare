@@ -1,0 +1,11 @@
+
+{
+  "name": "ez-controlco-site",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy --config workers/ez-control-preview/wrangler.launch.jsonc"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
