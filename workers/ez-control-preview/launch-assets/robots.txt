@@ -5,4 +5,4 @@ Allow: /
 User-agent: OAI-SearchBot
 Allow: /
 
-Sitemap: https://ez-controlco.com/sitemap.xml
+Sitemap: https://securecntrl.com/sitemap.xml

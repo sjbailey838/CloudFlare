@@ -22,7 +22,15 @@ node node_modules/wrangler/bin/wrangler.js deploy --dry-run --config workers/ez-
 
 `build-launch.mjs` creates ignored launch-assets from tracked source. Wrangler invokes it automatically for the production config. The public homepage has no preview bar. Preview deploys continue using wrangler.jsonc.
 
-At actual launch, integrator/owner verifies ez-controlco.com is an active Cloudflare zone in the configured account and checks existing apex/www DNS before attaching custom domains. Preserve all MX, SPF, DKIM, and DMARC records. Verify kevin@ez-controlco.com receives an independently sent inquiry; this work does not configure email forwarding. The form currently opens the visitor's email client, so a tested server-side inquiry form is a useful conversion improvement.
+At actual launch, integrator/owner verifies ez-controlco.com is an active Cloudflare zone in the configured account and checks existing apex/www DNS before attaching custom domains. Preserve all MX, SPF, DKIM, and DMARC records. The quote form posts to `/api/inquiry` on the Worker, which emails the request to kevin@securecntrl.com and steve@securecntrl.com (Reply-To is the customer) through the Resend API. securecntrl.com mailboxes are on Microsoft 365 (MX: securecntrl-com.mail.protection.outlook.com); do not change or remove the apex MX or SPF records. Before the first deploy that includes the form:
+
+1. Create a Resend account, go to Domains > Add domain, and enter securecntrl.com.
+2. Add the DNS records Resend shows (a DKIM TXT record at resend._domainkey, plus an MX and SPF TXT record on the `send` subdomain) in Cloudflare DNS for securecntrl.com, set to DNS only (grey cloud). These do not affect Microsoft 365 mail. Wait until Resend shows the domain as Verified.
+3. In Resend, create an API key with Sending access, restricted to securecntrl.com. Store it on the Worker: `npx wrangler secret put RESEND_API_KEY --config workers/ez-control-preview/wrangler.launch.jsonc`. Never commit the key.
+4. The sender is website@securecntrl.com; it does not need a mailbox. Recipients and sender live in `assets/email-request.js`.
+5. After deploying, submit the live form once and confirm both inboxes receive it (check Junk the first time) and that replying goes to the customer. Failed sends are logged in Workers observability as "Inquiry email failed" (no form contents are logged) and show in the Resend dashboard.
+
+The endpoint accepts only same-origin JSON up to 8 KB, requires name and a valid email, drops submissions that fill the hidden honeypot field, and is limited to 5 requests per minute per IP by the `INQUIRY_LIMIT` rate limit binding. If spam gets through, add Cloudflare Turnstile.
 
 Only after domain readiness is confirmed, from main:
 
