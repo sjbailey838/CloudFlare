@@ -15,8 +15,13 @@ async function sendWithResend(env, message) {
   if (!response.ok) throw new Error(`Resend responded ${response.status}: ${(await response.text()).slice(0, 300)}`);
 }
 const HOSTS = new Set(["securecntrl.com","www.securecntrl.com"]);
-const FILES = new Set(['index.html', '404.html', 'style.css', 'noscript.css', 'app.js', 'email-request.js', 'securecntrl-mark.svg', 'robots.txt', 'sitemap.xml']);
-const BASE_CSP = "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'";
+const FILES = new Set(['index.html', '404.html', 'style.css', 'noscript.css', 'app.js', 'email-request.js', 'analytics.js', 'securecntrl-mark.svg', 'robots.txt', 'sitemap.xml']);
+// Google Tag Manager / Analytics / Ads hosts, per Google's CSP guidance. GTM
+// "Custom HTML" tags need 'unsafe-inline' and are intentionally not allowed.
+const GOOGLE_SCRIPT = 'https://www.googletagmanager.com https://*.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com';
+const GOOGLE_CONNECT = 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com';
+const GOOGLE_IMG = 'https://*.google-analytics.com https://*.googletagmanager.com https://www.google.com https://*.google.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://pagead2.googlesyndication.com';
+const BASE_CSP = `default-src 'self'; script-src 'self' ${GOOGLE_SCRIPT}; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' ${GOOGLE_IMG}; connect-src 'self' ${GOOGLE_CONNECT}; frame-src https://www.googletagmanager.com https://td.doubleclick.net; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'`;
 async function secure(response, method) {
   const headers = new Headers(response.headers);
   let body = response.body;

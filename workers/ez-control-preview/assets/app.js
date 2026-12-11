@@ -64,7 +64,7 @@ const dialog = document.querySelector('#info-dialog');
 const messages = {
   areas: ['Service areas', 'SecureCntrl is based in Denver, Colorado. Tell us your site location so we can confirm delivery logistics, availability, and monitoring scope for your project.'],
   about: ['SecureCntrl', `Live security camera monitoring and self-contained surveillance trailer rentals, based in Denver, Colorado. Email ${CONTACT_EMAILS.join(' or ')} to discuss your site.`],
-  privacy: ['Contact and privacy', `When you send the request form, the details you enter are emailed to our team (${CONTACT_EMAILS.join(' and ')}) so we can reply. This website does not keep a copy. There is no advertising or analytics code. Hosting infrastructure may record request logs, fonts load from Google Fonts, and reference links take you to third-party websites.`],
+  privacy: ['Contact and privacy', `When you send the request form, the details you enter are emailed to our team (${CONTACT_EMAILS.join(' and ')}) so we can reply. This website does not keep a copy. This site uses Google Tag Manager and Google Analytics/Ads tags, which may set cookies, to measure visits and ad performance. Hosting infrastructure may record request logs, fonts load from Google Fonts, and reference links take you to third-party websites.`],
   terms: ['Inquiries and terms', 'Sending a request is not a reservation or a monitoring agreement. Equipment, pricing, delivery logistics, monitoring scope, and availability must be confirmed in writing first. Monitoring does not guarantee incident prevention. Third-party resources illustrate industry products and practices; they are not SecureCntrl equipment, endorsements, or performance guarantees.'],
 };
 function showMessage(title, copy) { document.querySelector('#dialog-title').textContent = title; document.querySelector('#dialog-copy').textContent = copy; dialog.showModal(); }
@@ -85,6 +85,8 @@ form.addEventListener('submit', async event => {
     if (!response.ok) throw Object.assign(new Error(), { userMessage: result.error });
     form.reset();
     sentStatus.hidden = false;
+    // Conversion signal for Google Tag Manager / Ads (no form contents are sent).
+    window.dataLayer?.push({ event: 'generate_lead', form_id: 'site_review' });
   } catch (error) {
     document.querySelector('#email-error-text').textContent = error.userMessage || 'Your request could not be sent right now.';
     errorStatus.hidden = false;

@@ -8,7 +8,7 @@ Prepared November 10, 2026. Production is built separately from the unlisted kev
 - Visible answers for rental inclusions, managed security, power/connectivity, geographic scope, quote factors, and inquiry requirements. Core facts are readable without JavaScript.
 - Organization, WebSite, WebPage, and Service JSON-LD based on confirmed facts. No fabricated street address, reviews, pricing, customer results, inventory specs, or guaranteed nationwide fulfillment. Organization schema is intentional until a complete public business address and local-business details are verified. FAQ text helps readers; no promise of FAQ rich results.
 - Production robots.txt permits crawling including OAI-SearchBot; the XML sitemap lists the one genuine page. No fragment URLs masquerading as pages. Preview retains noindex headers and meta.
-- HTTPS and non-www normalization, /index.html redirect, true 404s, and security headers. JSON-LD uses an exact CSP hash. No analytics, tracking cookies, or forms backend added.
+- HTTPS and non-www normalization, /index.html redirect, true 404s, and security headers. JSON-LD uses an exact CSP hash. Google Tag Manager (GTM-NB43JM52) loads on every page via `analytics.js`; the CSP allows Google tag/Analytics/Ads hosts but not GTM Custom HTML tags. A successful quote-form send pushes `generate_lead` to the dataLayer.
 
 ## Validate and launch
 

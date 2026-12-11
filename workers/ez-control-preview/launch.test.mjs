@@ -113,3 +113,16 @@ test('CSS and JS are referenced by content hash and HTML is revalidated', async 
   const css = await worker.fetch(new Request('https://securecntrl.com/style.css?v=abc'), env);
   assert.equal(css.status, 200);
 });
+test('Google Tag Manager loads on every page and the CSP allows it', async () => {
+  for (const page of [html, await read('404.html')]) {
+    assert.match(page, /<script async src="https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=GTM-NB43JM52"><\/script>/);
+    assert.match(page, /<script src="\.?\/analytics\.js(\?v=[0-9a-f]{10})?"><\/script>/);
+  }
+  assert.match(await read('analytics.js'), /'gtm\.start'/);
+  const response = await worker.fetch(new Request('https://securecntrl.com/'), env);
+  const csp = response.headers.get('content-security-policy');
+  assert.match(csp, /script-src 'self' 'sha256-[^']+' https:\/\/www\.googletagmanager\.com/);
+  assert.match(csp, /connect-src 'self' [^;]*google-analytics\.com/);
+  assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
+  assert.equal((await worker.fetch(new Request('https://securecntrl.com/analytics.js'), env)).status, 200);
+});

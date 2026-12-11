@@ -7,7 +7,7 @@ const root = new URL('./', import.meta.url);
 const output = new URL('launch-assets/', root);
 const origin = 'https://securecntrl.com';
 await mkdir(output, { recursive: true });
-for (const name of ['noscript.css', 'app.js', 'email-request.js', 'securecntrl-mark.svg', '404.html']) {
+for (const name of ['noscript.css', 'app.js', 'email-request.js', 'analytics.js', 'securecntrl-mark.svg', '404.html']) {
   await copyFile(new URL('assets/' + name, root), new URL(name, output));
 }
 await writeFile(new URL('style.css', output), (await readFile(new URL('assets/style.css', root), 'utf8')) + '\nbody{padding-bottom:0}\n');
@@ -45,7 +45,7 @@ html = html.replace('</head>', `  <script type="application/ld+json">${json}</sc
 const version = async name => createHash('sha256').update(await readFile(new URL(name, output))).digest('hex').slice(0, 10);
 const appPath = new URL('app.js', output);
 await writeFile(appPath, (await readFile(appPath, 'utf8')).replaceAll("'./email-request.js'", `'./email-request.js?v=${await version('email-request.js')}'`));
-for (const name of ['style.css', 'noscript.css', 'app.js']) html = html.replace(`"./${name}"`, `"./${name}?v=${await version(name)}"`);
+for (const name of ['style.css', 'noscript.css', 'app.js', 'analytics.js']) html = html.replace(`"./${name}"`, `"./${name}?v=${await version(name)}"`);
 await writeFile(new URL('index.html', output), html);
 await writeFile(new URL('robots.txt', output), `User-agent: *\nAllow: /\n\n# Search visibility; this does not require allowing model-training crawlers.\nUser-agent: OAI-SearchBot\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
 // One real page. Tab fragments are not separate indexable pages.
